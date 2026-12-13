@@ -597,9 +597,10 @@ $("#openGiftGame").addEventListener("click",openGiftRoom);
   if(dayPhase==="outing-ready"&&outingParent)document.querySelector("#activePerson").value=outingParent;
   moveOriginal(dt);
   if(dayPhase==="outing-ready"&&outingParent){
+   const activeEl=document.querySelector('[data-person="'+outingParent+'"]');if(activeEl){activeEl.style.setProperty("left",activeEl.style.left,"important");activeEl.style.setProperty("top",activeEl.style.top,"important")}
    const p=document.querySelector('[data-person="'+outingParent+'"]');
    if(p){const x=parseFloat(p.style.left),y=parseFloat(p.style.top);
-    ["lara","lais"].forEach((id,i)=>{const child=document.querySelector('[data-person="'+id+'"]');if(child){child.style.left=(x+(i?-60:60))+"px";child.style.top=(y+8)+"px"}});
+    ["lara","lais"].forEach((id,i)=>{const child=document.querySelector('[data-person="'+id+'"]');if(child){child.style.setProperty("left",(x+(i?-60:60))+"px","important");child.style.setProperty("top",(y+8)+"px","important")}});
    }
   }
  };
