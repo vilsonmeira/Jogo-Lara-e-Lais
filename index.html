@@ -30,7 +30,7 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 </style></head>
 <body><main class="app">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
-<section class="panel"><div class="topline"><div><b>🧺 Vamos guardar os brinquedos?</b><div class="notice" style="text-align:left;margin:3px 0">Toque em um brinquedo e depois na cesta certa. Também pode arrastar!</div></div><div class="score">⭐ <span id="count">0</span>/<span id="total">10</span> guardados</div></div><div class="progress"><div class="bar" id="bar"></div></div></section>
+<section class="panel"><div class="topline"><div><b id="levelTitle">Fase 1 — Começando a arrumação</b><div class="notice" id="levelDesc" style="text-align:left;margin:3px 0">Vamos organizar os brinquedos juntas!</div></div><div class="score" id="levelCount">Fase 1 de 4</div></div><div class="topline"><div><b>🧺 Vamos guardar os brinquedos?</b><div class="notice" style="text-align:left;margin:3px 0">Toque em um brinquedo e depois na cesta certa. Também pode arrastar!</div></div><div class="score">⭐ <span id="count">0</span>/<span id="total">10</span> guardados</div></div><div class="progress"><div class="bar" id="bar"></div></div></section>
 <section class="scene" aria-label="Quarto das bonecas">
 <div class="window"></div><div class="shelf"></div>
 <div class="dolls">
@@ -47,27 +47,45 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 <button class="basket" data-kind="bonecas"><span>🎎</span>Bonecas<small>bonecas e robôs</small></button>
 </div><div class="controls"><button class="action" id="hint">💡 Dica das amigas</button><button class="action" id="voice">🔊 Ouvir falas</button><button class="action primary" id="reset">↻ Recomeçar</button></div></section>
 <section class="panel parents"><span>👨 Carlinhos</span><span>👩 Edna</span><span>💖 Pais orgulhosos!</span></section>
-<p class="notice">As recompensas são simbólicas no jogo. Combine com Carlinhos e Edna uma recompensa especial fora da tela!</p>
+<p class="notice">As recompensas do jogo são surpresas simbólicas. Carlinhos e Edna combinam com as meninas os presentes e o passeio de verdade.</p>
 </main>
-<div class="modal" id="modal"><div class="reward"><div class="big">🏆🎉💖</div><h2>Parabéns, Lara e Laís!</h2><p>O quarto ficou organizado! Carlinhos e Edna estão muito orgulhosos de vocês.</p><p><b>Vocês ganharam a medalha de Super Amigas Organizadas!</b></p><button class="action primary" id="again">Brincar novamente</button></div></div>
+
+<div class="modal" id="modal"><div class="reward" id="rewardCard"><div class="big" id="rewardEmoji">🎁</div><h2 id="rewardTitle">Parabéns!</h2><p id="rewardText"></p><p id="rewardExtra"></p><button class="action primary" id="next">Continuar aventura</button></div></div>
+<div class="modal" id="parkModal"><div class="reward"><div class="big">🎠🌳🛝</div><h2>Passeio no parquinho!</h2><p>Lara e Laís chegaram ao parquinho com Carlinhos e Edna! Escolham as brincadeiras:</p><div class="controls"><button class="action" data-play="🛝 Escorregador">🛝 Escorregador</button><button class="action" data-play="🧸 Balanço">🧸 Balanço</button><button class="action" data-play="🏖️ Caixa de areia">🏖️ Caixa de areia</button></div><p id="parkMessage">Que diversão! Cada uma brinca com segurança, respeitando sua idade.</p><button class="action primary" id="finishPark">Terminar passeio</button></div></div>
 <script>
-const initial=[
- {id:1,e:"🧸",n:"Ursinho",k:"pelucia"},{id:2,e:"🐻",n:"Coala",k:"pelucia"},
- {id:3,e:"🧱",n:"Blocos",k:"blocos"},{id:4,e:"🟦",n:"Peças",k:"blocos"},{id:5,e:"🟨",n:"Peças",k:"blocos"},
- {id:6,e:"🚗",n:"Carrinho",k:"veiculos"},{id:7,e:"⚽",n:"Bola",k:"veiculos"},
- {id:8,e:"🎎",n:"Bonequinha",k:"bonecas"},{id:9,e:"🤖",n:"Robô",k:"bonecas"},{id:10,e:"🪆",n:"Boneca",k:"bonecas"}
+const stages=[
+ {title:"Fase 1 — Brinquedos no lugar",desc:"Lara e Laís vão separar os brinquedos por tipo.",items:[
+ ["🧸","Ursinho","pelucia"],["🐻","Coala","pelucia"],["🧱","Blocos","blocos"],["🚗","Carrinho","veiculos"],["🎎","Boneca","bonecas"],["⚽","Bola","veiculos"]]},
+ {title:"Fase 2 — Quarto caprichado",desc:"Agora tem mais brinquedos para guardar com cuidado!",items:[
+ ["🐰","Coelhinho","pelucia"],["🧸","Ursinha","pelucia"],["🟦","Peças azuis","blocos"],["🟨","Peças amarelas","blocos"],["🚕","Táxi","veiculos"],["🚌","Ônibus","veiculos"],["👶","Bonequinha","bonecas"],["🤖","Robô","bonecas"]]},
+ {title:"Fase 3 — Ajudantes especiais",desc:"Vamos terminar a organização e mostrar como sabemos cooperar!",items:[
+ ["🐼","Panda","pelucia"],["🦄","Unicórnio","pelucia"],["🧩","Quebra-cabeça","blocos"],["🧱","Construção","blocos"],["🚙","Jipinho","veiculos"],["🚲","Bicicletinha","veiculos"],["👸","Princesa","bonecas"],["🪆","Boneca","bonecas"],["🧸","Ursinho pequeno","pelucia"],["🟩","Bloco verde","blocos"]]},
+ {title:"Fase 4 — Preparadas para o parquinho!",desc:"Última missão: deixar tudo arrumado para o passeio em família!",items:[
+ ["🧸","Ursinho","pelucia"],["🐱","Gatinho","pelucia"],["🧱","Blocos","blocos"],["🧩","Quebra-cabeça","blocos"],["🚗","Carrinho","veiculos"],["⚽","Bola","veiculos"],["🎎","Boneca","bonecas"],["🤖","Robô","bonecas"]]}
 ];
-let toys=[],selected=null,done=0,voiceOn=false,turn=0;
+const gifts=[
+ {emoji:"🎨🧩",title:"Presentes da Fase 1!",text:"Lara, 6 anos: um livrinho de colorir! Laís, 2 anos: blocos grandes e seguros para empilhar!",extra:"Carlinhos e Edna ficaram felizes com a ajuda das meninas."},
+ {emoji:"🪁🧸",title:"Presentes da Fase 2!",text:"Lara ganha um quebra-cabeça infantil. Laís ganha um bichinho de pelúcia macio e apropriado para sua idade.",extra:"Que alegria! Vocês estão aprendendo a cuidar das coisas."},
+ {emoji:"🎀📚",title:"Presentes da Fase 3!",text:"Lara ganha um kit de desenho. Laís ganha um brinquedo de encaixe com peças grandes, adequado para 2 anos.",extra:"As duas ganharam muitos abraços por trabalharem em equipe!"},
+ {emoji:"🎠🎉",title:"Missão cumprida!",text:"Vocês organizaram tudo e demonstraram carinho, cooperação e cuidado.",extra:"Carlinhos e Edna prepararam um passeio em família ao parquinho!"}
+];
+let stage=0,toys=[],selected=null,done=0,voiceOn=false,turn=0;
 const $=s=>document.querySelector(s);
-const lines=["Lara: Amiga, vamos guardar esse brinquedo! 💗","Laís: Juntas conseguimos! Você escolhe a cesta. 💜","Lara: Estamos quase deixando tudo lindo! ✨","Laís: Nossa amizade fica ainda mais forte quando ajudamos! 💕"];
-function speak(t){if(voiceOn&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.95;speechSynthesis.speak(u)}}
+const lines=["Lara: Amiga, vamos guardar esse brinquedo! 💗","Laís: Juntas conseguimos! 💜","Lara: Estamos quase deixando tudo lindo! ✨","Laís: Ajudar é muito divertido! 💕"];
+const names={pelucia:"Pelúcias",blocos:"Blocos",veiculos:"Veículos",bonecas:"Bonecas"};
+function speak(t){if(voiceOn&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.9;speechSynthesis.speak(u)}}
 function say(t){$("#speech").textContent=t;speak(t)}
-function render(){const area=$("#toys");area.innerHTML="";toys.filter(t=>!t.done).forEach(t=>{const b=document.createElement("button");b.className="toy"+(selected===t.id?" selected":"");b.draggable=true;b.dataset.id=t.id;b.innerHTML='<span class="emoji">'+t.e+'</span><small>'+t.n+'</small>';b.addEventListener("click",()=>select(t.id));b.addEventListener("dragstart",ev=>{selected=t.id;ev.dataTransfer.setData("text/plain",String(t.id))});area.append(b)});$("#count").textContent=done;$("#bar").style.width=(done/toys.length*100)+"%"}
-function select(id){selected=id;const t=toys.find(x=>x.id===id);say("Lara: Vamos guardar "+t.n.toLowerCase()+"! Qual é a cesta certa?");render()}
-function put(kind){if(selected===null){say("Laís: Escolha primeiro um brinquedo, amiga! 😊");return}const t=toys.find(x=>x.id===selected);if(!t||t.done)return;if(t.k!==kind){say("Lara: Ops! Vamos tentar outra cesta. Você consegue! 💗");return}t.done=true;done++;selected=null;const b=document.querySelector('[data-kind="'+kind+'"]');b.classList.add("good");say(done===toys.length?"Laís: Conseguimos! O quarto está brilhando! 🎉":lines[turn++%lines.length]);render();if(done===toys.length){setTimeout(()=>{$("#modal").classList.add("show");say("Carlinhos e Edna: Parabéns, meninas! Estamos orgulhosos!");},500)}}
+function render(){const area=$("#toys");area.innerHTML="";toys.filter(t=>!t.done).forEach(t=>{const b=document.createElement("button");b.className="toy"+(selected===t.id?" selected":"");b.draggable=true;b.innerHTML='<span class="emoji">'+t.e+'</span><small>'+t.n+'</small>';b.addEventListener("click",()=>select(t.id));b.addEventListener("dragstart",ev=>{selected=t.id;ev.dataTransfer.setData("text/plain",String(t.id))});area.append(b)});$("#count").textContent=done;$("#total").textContent=toys.length;$("#bar").style.width=(done/toys.length*100)+"%";$("#levelTitle").textContent=stages[stage].title;$("#levelDesc").textContent=stages[stage].desc;$("#levelCount").textContent="Fase "+(stage+1)+" de 4"}
+function select(id){selected=id;const t=toys.find(x=>x.id===id);say("Lara: "+t.n+" vai para qual cestinha?");render()}
+function put(kind){if(selected===null){say("Laís: Escolha primeiro um brinquedo, amiga! 😊");return}const t=toys.find(x=>x.id===selected);if(!t||t.done)return;if(t.k!==kind){say("Lara: Quase! Vamos olhar com atenção e tentar outra cesta. 💗");return}t.done=true;done++;selected=null;document.querySelector('[data-kind="'+kind+'"]').classList.add("good");say(done===toys.length?"Laís: Conseguimos! Viva! 🎉":lines[turn++%lines.length]);render();if(done===toys.length)setTimeout(showReward,450)}
 document.querySelectorAll(".basket").forEach(b=>{b.addEventListener("click",()=>put(b.dataset.kind));b.addEventListener("dragover",e=>e.preventDefault());b.addEventListener("drop",e=>{e.preventDefault();const id=Number(e.dataTransfer.getData("text/plain"));if(id)selected=id;put(b.dataset.kind)})});
-function reset(){toys=initial.map(t=>({...t,done:false}));selected=null;done=0;turn=0;document.querySelectorAll(".basket").forEach(b=>b.classList.remove("good"));$("#modal").classList.remove("show");say("Lara: Oi, Laís! Vamos arrumar tudo juntinhas? 💕");render()}
-$("#hint").onclick=()=>{if(selected===null){say("Laís: Toque em um brinquedo para começar!");return}const t=toys.find(x=>x.id===selected);const names={pelucia:"Pelúcias",blocos:"Blocos",veiculos:"Veículos",bonecas:"Bonecas"};say("Laís: "+t.n+" vai na cesta de "+names[t.k]+"! 💡")};
+function showReward(){const g=gifts[stage];$("#rewardEmoji").textContent=g.emoji;$("#rewardTitle").textContent=g.title;$("#rewardText").textContent=g.text;$("#rewardExtra").textContent=g.extra;$("#next").textContent=stage===3?"Ir ao parquinho!":"Próxima fase";$("#modal").classList.add("show");say("Carlinhos e Edna: Parabéns, meninas! Estamos orgulhosos!")}
+function loadStage(){toys=stages[stage].items.map((a,i)=>({id:i+1,e:a[0],n:a[1],k:a[2],done:false}));done=0;selected=null;turn=0;document.querySelectorAll(".basket").forEach(b=>b.classList.remove("good"));$("#modal").classList.remove("show");say(stage===0?"Lara: Oi, Laís! Vamos começar nossa aventura? 💕":"Laís: Vamos para a próxima missão, Lara!");render()}
+$("#next").onclick=()=>{if(stage<3){stage++;loadStage()}else{$("#modal").classList.remove("show");$("#parkModal").classList.add("show")}};
+$("#hint").onclick=()=>{if(selected===null){say("Laís: Toque em um brinquedo para começar!");return}const t=toys.find(x=>x.id===selected);say("Laís: "+t.n+" vai na cesta de "+names[t.k]+"! 💡")};
 $("#voice").onclick=()=>{voiceOn=!voiceOn;$("#voice").textContent=voiceOn?"🔇 Desligar voz":"🔊 Ouvir falas";if(voiceOn)speak($("#speech").textContent)};
-$("#reset").onclick=reset;$("#again").onclick=reset;$("#total").textContent=initial.length;reset();
+$("#reset").onclick=()=>{stage=0;loadStage()};
+document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{$("#parkMessage").textContent="Lara e Laís escolheram "+b.dataset.play+". Que brincadeira gostosa! Carlinhos e Edna estão por perto cuidando delas. 💗"});
+$("#finishPark").onclick=()=>{$("#parkModal").classList.remove("show");stage=0;loadStage();say("Lara: Foi o melhor passeio! Obrigada, mamãe Edna e papai Carlinhos! 💕")};
+loadStage();
 </script></body></html>
