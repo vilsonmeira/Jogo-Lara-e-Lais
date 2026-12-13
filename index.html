@@ -240,6 +240,28 @@ body{margin:0;min-height:100svh;overflow:hidden;background:#cfeafa}
  #gameRoot .baskets{right:6px;bottom:8px}
 }
 
+
+/* Exploração livre da casa: mapa de cômodos, portas e atividades. */
+#freeExploreToggle{position:absolute;z-index:50;top:12px;left:12px;border:3px solid #fff;border-radius:16px;padding:10px 13px;background:#8e65c8;color:#fff;font-weight:900;box-shadow:0 4px 0 #6849a5;touch-action:manipulation}
+#freeExplore{position:absolute;z-index:49;top:62px;left:10px;right:10px;max-height:34%;overflow:auto;padding:10px;border:3px solid #fff;border-radius:18px;background:#fffefaed;box-shadow:0 7px 20px #46314b44;display:none;text-align:center}
+#freeExplore.open{display:block}
+#freeExplore .room-grid,#freeExplore .activity-grid,#freeExplore .trip-grid{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:7px 0}
+#freeExplore button{border:2px solid #ead3ed;border-radius:13px;padding:8px 10px;background:#fff;color:#684477;font-weight:850;min-height:40px;touch-action:manipulation}
+#freeExplore button.active{background:#ffe0ef;border-color:#e66ba8}
+#freeExplore .explore-note{font-size:12px;font-weight:750;margin:5px;color:#755b82}
+#freeExplore .explore-status{padding:7px;border-radius:12px;background:#f6efff;font-weight:800;margin-top:6px}
+#freeExplore .guardian{background:#eaf5ff}
+#gameRoot .scene.explore-mode #dayWorld{display:none!important}
+#gameRoot .scene.explore-mode .toys-area{display:none!important}
+#gameRoot .scene.explore-mode .baskets{display:none!important}
+#gameRoot .scene.explore-mode .walker.parent{display:block}
+#gameRoot .scene.explore-mode .walker{z-index:4}
+@media(max-width:520px){
+ #freeExploreToggle{top:8px;left:8px;padding:8px 10px;font-size:12px}
+ #freeExplore{top:52px;left:6px;right:6px;max-height:37%;padding:7px}
+ #freeExplore button{font-size:11px;padding:7px 8px;min-height:36px}
+}
+
 </style></head>
 <body><main class="app" id="gameRoot">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
@@ -646,6 +668,87 @@ $("#openGiftGame").addEventListener("click",openGiftRoom);
  const css=document.createElement("style");
  css.textContent="#dayWorld{pointer-events:auto;z-index:20!important}#dayWorld button{pointer-events:auto;touch-action:manipulation;cursor:pointer}#environmentView{pointer-events:none}.scene{isolation:isolate}";
  document.head.appendChild(css);
+})();
+
+
+/* Exploração v1: circulação livre, interação por cômodo e passeios acompanhados. */
+(function(){
+ const scene=document.querySelector(".scene"),select=document.querySelector("#activePerson");
+ const names={quarto:"Quarto das meninas",cozinha:"Cozinha",sala:"Sala de estar",banheiro:"Banheiro",quintal:"Quintal",jardim:"Jardim",parquinho:"Parquinho",mercado:"Mercado",biblioteca:"Biblioteca",familia:"Casa dos avós",pracinha:"Pracinha",sorveteria:"Sorveteria"};
+ const looks={
+  quarto:["linear-gradient(#c9eaff 0 40%,#f8dced 40% 62%,#bd8d70 62% 100%)","🛏️ 🧸 📚"],
+  cozinha:["linear-gradient(#d5efff 0 40%,#fff0c9 40% 63%,#c99c72 63% 100%)","🍎 🍽️ 🥕"],
+  sala:["linear-gradient(#c9eaff 0 40%,#eadcff 40% 63%,#b9825e 63% 100%)","🛋️ 📺 🪴"],
+  banheiro:["linear-gradient(#c9f1ff 0 42%,#dff7fa 42% 64%,#9fc6ce 64% 100%)","🛁 🫧 🪥"],
+  quintal:["linear-gradient(#b9e8ff 0 38%,#d9f4d0 38% 62%,#8fc77e 62% 100%)","🌳 ⚽ 🌻"],
+  jardim:["linear-gradient(#b8e9ff 0 38%,#e2f6d7 38% 62%,#7fbd75 62% 100%)","🌷 🦋 🌼"],
+  parquinho:["linear-gradient(#9edfff 0 42%,#d7f3c8 42% 70%,#83bd70 70% 100%)","🛝 🎠 🌳"],
+  mercado:["linear-gradient(#bceaff 0 42%,#fff0cf 42% 70%,#d3a779 70% 100%)","🛒 🍎 🥖"],
+  biblioteca:["linear-gradient(#b9e8ff 0 42%,#f2e3d2 42% 70%,#ae805c 70% 100%)","📚 📖 🪑"],
+  familia:["linear-gradient(#b9e8ff 0 42%,#f5dce8 42% 70%,#bd916d 70% 100%)","🏡 💗 🌺"],
+  pracinha:["linear-gradient(#a9e1fa 0 42%,#d8f2d0 42% 70%,#81b875 70% 100%)","🌳 🌼 🛝"],
+  sorveteria:["linear-gradient(#b9e8ff 0 42%,#ffe5ef 42% 70%,#d9a6b2 70% 100%)","🍦 🍨 🍧"]
+ };
+ const actions={
+  quarto:["Guardar os brinquedos","Ler uma historinha","Montar blocos"],
+  cozinha:["Lavar frutas com um adulto","Preparar um lanche em família","Aprender nomes dos alimentos"],
+  sala:["Ler um livro juntos","Montar um quebra-cabeça","Dançar uma música"],
+  banheiro:["Escovar os dentes com ajuda","Lavar as mãos","Aprender a rotina de higiene"],
+  quintal:["Chutar bola com os pais","Regar as plantas","Brincar de bolhas de sabão"],
+  jardim:["Observar borboletas","Regar as flores","Procurar cores na natureza"],
+  parquinho:["Escorregar com supervisão","Brincar no balanço com adulto","Explorar os brinquedos"],
+  mercado:["Escolher frutas com os pais","Ajudar a colocar itens no carrinho","Aprender as cores das frutas"],
+  biblioteca:["Escolher um livro infantil","Ouvir uma história","Ver figuras e animais"],
+  familia:["Cumprimentar os avós","Ouvir uma história da família","Brincar junto dos avós"],
+  pracinha:["Passear de mãos dadas","Observar as árvores","Brincar perto dos pais"],
+  sorveteria:["Escolher um sabor com os pais","Sentar com a família","Contar as cores dos sorvetes"]
+ };
+ let active=false,room="quarto",guardian=null;
+ const button=document.createElement("button");button.id="freeExploreToggle";button.type="button";button.textContent="🏡 Explorar casa";
+ const panel=document.createElement("section");panel.id="freeExplore";panel.setAttribute("aria-label","Mapa de cômodos e atividades");
+ scene.append(button,panel);
+ function say(text){const speech=document.querySelector("#speech");if(speech)speech.textContent=text;if(voiceOn&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";u.rate=.9;speechSynthesis.speak(u)}}
+ function paintRoom(key){
+  room=key;const data=looks[key];if(!data)return;
+  scene.style.background=data[0];scene.dataset.environment=key;
+  let view=scene.querySelector("#environmentView");
+  if(!view){view=document.createElement("div");view.id="environmentView";view.style.cssText="position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);padding:8px 13px;border:3px solid white;border-radius:16px;background:#fffefaed;color:#684477;font-weight:900;text-align:center;pointer-events:none";scene.append(view)}
+  view.textContent=data[1]+" "+names[key]+" "+data[1];
+  const positions={lara:[35,42],lais:[48,43],carlinhos:[66,40],edna:[80,40]};
+  Object.entries(positions).forEach(([id,pos])=>{const el=scene.querySelector('[data-person="'+id+'"]');if(el){el.style.left=pos[0]+"%";el.style.top=pos[1]+"%" }});
+  panel.querySelectorAll("[data-room]").forEach(b=>b.classList.toggle("active",b.dataset.room===key));
+  const list=actions[key]||[];
+  panel.querySelector(".activity-grid").innerHTML=list.map((a,i)=>'<button type="button" data-activity="'+i+'">'+["✨","🎲","💗"][i]+" "+a+"</button>").join("");
+  panel.querySelector(".explore-status").textContent="Vocês estão em: "+names[key]+". Andem com o joystick e escolham uma atividade.";
+ }
+ function drawPanel(){
+  panel.innerHTML='<b>🚪 Mapa da casa e dos passeios</b><div class="explore-note">Toque em um cômodo para entrar. Use o joystick para caminhar livremente.</div><div class="room-grid">'+["quarto","cozinha","sala","banheiro","quintal","jardim"].map(k=>'<button type="button" data-room="'+k+'">'+({quarto:"🛏️ Quarto",cozinha:"🍎 Cozinha",sala:"🛋️ Sala",banheiro:"🛁 Banheiro",quintal:"🌳 Quintal",jardim:"🌷 Jardim"}[k])+'</button>').join("")+'</div><div class="explore-note">Passeios fora de casa — escolha primeiro um responsável:</div><div class="room-grid"><button type="button" class="guardian" data-guardian="carlinhos">👨 Papai Carlinhos</button><button type="button" class="guardian" data-guardian="edna">👩 Mamãe Edna</button></div><div class="trip-grid">'+["parquinho","mercado","biblioteca","familia","pracinha","sorveteria"].map(k=>'<button type="button" data-trip="'+k+'">'+({parquinho:"🛝 Parquinho",mercado:"🛒 Mercado",biblioteca:"📚 Biblioteca",familia:"🏡 Avós",pracinha:"🌳 Pracinha",sorveteria:"🍦 Sorveteria"}[k])+'</button>').join("")+'</div><div class="activity-grid"></div><div class="explore-status" aria-live="polite">Escolham um ambiente para começar.</div>';
+ }
+ function enter(){active=true;scene.classList.add("explore-mode");panel.classList.add("open");button.textContent="✖ Fechar exploração";drawPanel();paintRoom("quarto");select.value="lara";guardian=null;say("Vamos explorar a casa! Lara e Laís podem andar pelos cômodos. 💗");}
+ function leave(){active=false;scene.classList.remove("explore-mode");panel.classList.remove("open");button.textContent="🏡 Explorar casa";if(scene.dataset.environment==="quarto")scene.style.background="";say("Voltamos ao jogo principal!");}
+ button.addEventListener("click",()=>active?leave():enter());
+ panel.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.room){paintRoom(b.dataset.room);guardian=null;return}
+  if(b.dataset.guardian){guardian=b.dataset.guardian;select.value=guardian;panel.querySelector(".explore-status").textContent=(guardian==="edna"?"Mamãe Edna":"Papai Carlinhos")+" vai acompanhar as meninas. Agora escolham um passeio.";panel.querySelectorAll("[data-guardian]").forEach(x=>x.classList.toggle("active",x===b));say("As meninas vão passear acompanhadas por "+(guardian==="edna"?"mamãe Edna":"papai Carlinhos")+".");return}
+  if(b.dataset.trip){if(!guardian){panel.querySelector(".explore-status").textContent="🔒 Escolha mamãe Edna ou papai Carlinhos antes de sair.";say("Precisamos escolher um dos pais para acompanhar o passeio.");return}paintRoom(b.dataset.trip);select.value=guardian;panel.querySelector(".explore-status").textContent="Passeio em "+names[b.dataset.trip]+" com "+(guardian==="edna"?"mamãe Edna":"papai Carlinhos")+". As meninas estão juntas e acompanhadas.";return}
+  if(b.dataset.activity!==undefined){const activity=(actions[room]||[])[Number(b.dataset.activity)];if(activity){panel.querySelector(".explore-status").textContent="💖 "+activity+" — atividade concluída em família!";say(activity+"! Muito bem, meninas!");}return}
+ });
+ // Mantém Lara e Laís próximas do pai/mãe escolhido durante os passeios.
+ const moveBase=moveActivePerson;
+ moveActivePerson=function(dt){
+  if(active&&guardian)select.value=guardian;
+  moveBase(dt);
+  if(active&&guardian){
+   const adult=scene.querySelector('[data-person="'+guardian+'"]');if(!adult)return;
+   const x=parseFloat(adult.style.left),y=parseFloat(adult.style.top);
+   [["lara",-58],["lais",58]].forEach(([id,offset])=>{const child=scene.querySelector('[data-person="'+id+'"]');if(child){child.style.left=Math.max(7,Math.min(93,x+offset/scene.clientWidth*100))+"%";child.style.top=(y+8)+"%";}});
+  }
+ };
+ // Controles de teclado também funcionam quando o jogo está aberto em computador.
+ const keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+ document.addEventListener("keydown",e=>{if(!active||!keys[e.key])return;e.preventDefault();const v=keys[e.key],id=select.value,el=scene.querySelector('[data-person="'+id+'"]');if(!el)return;let x=parseFloat(el.style.left),y=parseFloat(el.style.top);if(el.style.left.includes("%"))x=scene.clientWidth*x/100;if(el.style.top.includes("%"))y=scene.clientHeight*y/100;x=Math.max(45,Math.min(scene.clientWidth-45,x+v[0]*18));y=Math.max(120,Math.min(scene.clientHeight-120,y+v[1]*18));el.style.left=x+"px";el.style.top=y+"px";});
+ // Inicia sempre fechado; o modo é opcional e não interfere na rotina escolar.
 })();
 
 </script></body></html>
