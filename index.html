@@ -27,20 +27,53 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 .notice{text-align:center;font-size:13px;color:#806b88;margin:8px}
 .modal{position:fixed;inset:0;background:#372444aa;display:none;place-items:center;padding:20px;z-index:5}.modal.show{display:grid}.reward{max-width:420px;background:#fff;border-radius:28px;padding:28px;text-align:center;box-shadow:0 15px 50px #24102c66}.reward .big{font-size:70px}.reward h2{color:#d84f91}
 @media(max-width:600px){.scene{min-height:405px;padding:10px}.shelf{width:105px;height:80px;left:8px}.window{width:90px;height:80px;right:8px}.dolls{padding-top:100px;gap:4px}.doll{width:115px}.baskets{grid-template-columns:repeat(2,1fr)}.toy{min-width:62px}.toy .emoji{font-size:30px}}
+ 
+/* Personagens de corpo inteiro e controles de movimento */
+.scene{min-height:560px;touch-action:pan-y}
+.dolls{display:none}
+.cast{position:absolute;inset:0;z-index:2;pointer-events:none}
+.walker{position:absolute;width:82px;height:160px;text-align:center;transform:translateX(-50%);transition:left .12s linear,top .12s linear;filter:drop-shadow(0 4px 2px #805b6633);pointer-events:none}
+.walker .head{position:relative;z-index:2;width:57px;height:57px;margin:0 auto -3px;border:4px solid #fff;border-radius:48%;background:#f4bd91;font-size:31px;line-height:49px}
+.walker .head i{position:absolute;right:-9px;top:-12px;font-style:normal;font-size:21px}
+.walker .hair{position:absolute;z-index:1;top:-7px;left:10px;width:62px;height:36px;background:#75452e;border-radius:55% 55% 20% 20%}
+.walker .body{position:relative;z-index:1;width:68px;height:58px;margin:auto;border:3px solid white;border-radius:25px 25px 16px 16px;color:white;font-size:12px;font-weight:900;padding-top:21px}
+.walker .legs{display:flex;justify-content:center;gap:10px;margin-top:-1px}
+.walker .legs b{display:block;width:13px;height:34px;background:#f4bd91;border-radius:0 0 9px 9px;border:2px solid white}
+.walker small{display:block;margin-top:2px;background:#ffffffdf;border-radius:10px;font-size:10px;font-weight:900;white-space:nowrap}
+.walker.pink .body{background:#ff68ad}.walker.purple .body{background:#9270e9}
+.walker.parent .head{width:62px;height:62px;line-height:54px}
+.walker.parent .body{height:64px;width:74px;padding-top:24px}
+.walker.dad .body{background:#3286d7}.walker.mom .body{background:#ed719e}
+.walker.mom .hair{height:48px;top:-8px;left:7px;width:68px}
+.walker.dad .hair{height:23px;top:-5px;background:#45352f}
+.walker.moving .legs b:first-child{animation:step .16s infinite alternate}.walker.moving .legs b:last-child{animation:step .16s infinite alternate-reverse}
+@keyframes step{to{transform:rotate(18deg) translateY(-2px)}}
+.toys-area{z-index:3;margin-top:245px;max-width:690px}
+.move-panel{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:42px 42px 42px;gap:5px;touch-action:none}
+.dpad button{border-radius:13px;background:#9270e9;color:white;font-size:20px;font-weight:900;box-shadow:0 3px 0 #6849b3;user-select:none;-webkit-user-select:none}
+.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+.move-info{max-width:260px;font-size:13px;text-align:center}
+.move-info select{display:block;margin:6px auto;padding:9px 12px;border-radius:12px;border:2px solid #e6c8f2;background:white;color:#684477;font-weight:800}
+@media(max-width:600px){.scene{min-height:570px}.walker{transform:translateX(-50%) scale(.85);transform-origin:top center}.toys-area{margin-top:270px}.dpad{grid-template-columns:52px 52px 52px;grid-template-rows:48px 48px 48px}}
 </style></head>
 <body><main class="app">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
 <section class="panel"><div class="topline"><div><b id="levelTitle">Fase 1 — Começando a arrumação</b><div class="notice" id="levelDesc" style="text-align:left;margin:3px 0">Vamos organizar os brinquedos juntas!</div></div><div class="score" id="levelCount">Fase 1 de 4</div></div><div class="topline"><div><b>🧺 Vamos guardar os brinquedos?</b><div class="notice" style="text-align:left;margin:3px 0">Toque em um brinquedo e depois na cesta certa. Também pode arrastar!</div></div><div class="score">⭐ <span id="count">0</span>/<span id="total">10</span> guardados</div></div><div class="progress"><div class="bar" id="bar"></div></div></section>
 <section class="scene" aria-label="Quarto das bonecas">
 <div class="window"></div><div class="shelf"></div>
-<div class="dolls">
-<div class="doll pink"><div class="face">😊<span class="bow">🎀</span></div><div class="dress">Lara 💗</div><strong>Super amiga!</strong></div>
-<div class="doll purple"><div class="face">😊<span class="bow">🎀</span></div><div class="dress">Laís 💜</div><strong>Super amiga!</strong></div>
+<div class="cast" id="cast" aria-label="Personagens que podem se movimentar">
+ <div class="walker girl pink" data-person="lara" style="left:25%;top:145px"><div class="hair"></div><div class="head">😊<i>🎀</i></div><div class="body">Lara</div><div class="legs"><b></b><b></b></div><small>Lara · 6 anos</small></div>
+ <div class="walker girl purple" data-person="lais" style="left:43%;top:145px"><div class="hair"></div><div class="head">😊<i>🎀</i></div><div class="body">Laís</div><div class="legs"><b></b><b></b></div><small>Laís · 2 anos</small></div>
+ <div class="walker parent dad" data-person="carlinhos" style="left:63%;top:145px"><div class="head">😊</div><div class="body">Carlinhos</div><div class="legs"><b></b><b></b></div><small>Papai</small></div>
+ <div class="walker parent mom" data-person="edna" style="left:80%;top:145px"><div class="hair"></div><div class="head">😊</div><div class="body">Edna</div><div class="legs"><b></b><b></b></div><small>Mamãe</small></div>
 </div>
 <div class="speech" id="speech" aria-live="polite">Lara: Oi, Laís! Vamos arrumar tudo juntinhas? 💕</div>
 <div class="toys-area" id="toys"></div>
 </section>
-<section class="panel"><b>Escolha onde guardar:</b><div class="baskets">
+<section class="panel move-panel"><div class="dpad" aria-label="Controle de movimento">
+<button class="up" data-dir="up" aria-label="Mover para cima">▲</button><button class="left" data-dir="left" aria-label="Mover para esquerda">◀</button><button class="down" data-dir="down" aria-label="Mover para baixo">▼</button><button class="right" data-dir="right" aria-label="Mover para direita">▶</button>
+</div><div class="move-info"><b>🎮 Controle pelo celular</b><select id="activePerson" aria-label="Escolher personagem"><option value="lara">Mover Lara</option><option value="lais">Mover Laís</option><option value="carlinhos">Mover Carlinhos</option><option value="edna">Mover Edna</option></select>Toque nas setas ou mantenha pressionado para caminhar. Todos podem passear pelo quarto!</div></section><section class="panel"><b>Escolha onde guardar:</b><div class="baskets">
 <button class="basket" data-kind="pelucia"><span>🧸</span>Pelúcias<small>ursinhos e bichinhos</small></button>
 <button class="basket" data-kind="blocos"><span>🧱</span>Blocos<small>peças e montar</small></button>
 <button class="basket" data-kind="veiculos"><span>🚗</span>Veículos<small>carros e bolas</small></button>
@@ -88,4 +121,30 @@ $("#reset").onclick=()=>{stage=0;loadStage()};
 document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{$("#parkMessage").textContent="Lara e Laís escolheram "+b.dataset.play+". Que brincadeira gostosa! Carlinhos e Edna estão por perto cuidando delas. 💗"});
 $("#finishPark").onclick=()=>{$("#parkModal").classList.remove("show");stage=0;loadStage();say("Lara: Foi o melhor passeio! Obrigada, mamãe Edna e papai Carlinhos! 💕")};
 loadStage();
+
+// Movimento por setas: funciona por toque, mouse e pressão contínua no celular.
+const sceneEl=document.querySelector(".scene");
+const moveButtons=document.querySelectorAll("[data-dir]");
+let movingTimer=null;
+function movePerson(dir){
+ const id=$("#activePerson").value;
+ const el=document.querySelector('[data-person="'+id+'"]');
+ if(!el)return;
+ const maxX=Math.max(12,sceneEl.clientWidth-45),maxY=sceneEl.clientHeight-180;
+ let x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+ if(el.style.left.includes("%"))x=sceneEl.clientWidth*x/100;
+ if(el.style.top.includes("px"))y=parseFloat(el.style.top);else y=sceneEl.clientHeight*parseFloat(el.style.top)/100;
+ const step=13;
+ if(dir==="left")x-=step;if(dir==="right")x+=step;if(dir==="up")y-=step;if(dir==="down")y+=step;
+ x=Math.max(45,Math.min(maxX,x));y=Math.max(115,Math.min(maxY,y));
+ el.style.left=x+"px";el.style.top=y+"px";el.classList.add("moving");
+ clearTimeout(el._walkStop);el._walkStop=setTimeout(()=>el.classList.remove("moving"),220);
+}
+moveButtons.forEach(btn=>{
+ const dir=btn.dataset.dir;
+ const stop=()=>{if(movingTimer){clearInterval(movingTimer);movingTimer=null}};
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();movePerson(dir);stop();movingTimer=setInterval(()=>movePerson(dir),125)});
+ ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,stop));
+});
+
 </script></body></html>
