@@ -741,8 +741,8 @@ $("#openGiftGame").addEventListener("click",openGiftRoom);
   moveBase(dt);
   if(active&&guardian){
    const adult=scene.querySelector('[data-person="'+guardian+'"]');if(!adult)return;
-   const x=parseFloat(adult.style.left),y=parseFloat(adult.style.top);
-   [["lara",-58],["lais",58]].forEach(([id,offset])=>{const child=scene.querySelector('[data-person="'+id+'"]');if(child){child.style.left=Math.max(7,Math.min(93,x+offset/scene.clientWidth*100))+"%";child.style.top=(y+8)+"%";}});
+   let x=parseFloat(adult.style.left),y=parseFloat(adult.style.top);if(adult.style.left.includes("%"))x=scene.clientWidth*x/100;if(adult.style.top.includes("%"))y=scene.clientHeight*y/100;
+   [["lara",-58],["lais",58]].forEach(([id,offset])=>{const child=scene.querySelector('[data-person="'+id+'"]');if(child){child.style.left=Math.max(42,Math.min(scene.clientWidth-42,x+offset))+"px";child.style.top=Math.max(115,Math.min(scene.clientHeight-150,y+8))+"px";}});
   }
  };
  // Controles de teclado também funcionam quando o jogo está aberto em computador.
