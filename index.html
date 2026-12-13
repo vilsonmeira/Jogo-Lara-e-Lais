@@ -124,6 +124,46 @@ header{padding:5px 0 10px}
  #gameRoot .joystick{width:105px;height:105px}
  #gameRoot .joy-knob{width:46px;height:46px}
 }
+
+/* Modo ambiente limpo: uma única tela, sem menus ou instruções */
+body{margin:0;min-height:100svh;overflow:hidden;background:#cfeafa}
+#gameRoot{width:100%;max-width:none;height:100svh;min-height:100svh;padding:0;overflow:hidden}
+#gameRoot>header,#gameRoot>.orientation-panel,#gameRoot>section.panel:not(.move-panel){display:none!important}
+#gameRoot>.scene{position:relative;width:100%;height:100svh;min-height:100svh;max-height:none;margin:0;border:0;border-radius:0;padding:0;overflow:hidden}
+#gameRoot .window{top:3%;right:4%;width:clamp(82px,15vw,150px);height:clamp(70px,13vw,110px)}
+#gameRoot .shelf{top:4%;left:3%;width:clamp(96px,18vw,155px)}
+#gameRoot .cast{inset:0}
+#gameRoot .walker{z-index:3}
+#gameRoot .speech{display:none}
+#gameRoot .toys-area{position:absolute;left:50%;bottom:clamp(118px,17vh,165px);transform:translateX(-50%);width:min(72%,760px);margin:0;z-index:4;justify-content:center;align-items:end;min-height:0}
+#gameRoot .toy{background:#fffefaE8;border:2px solid #fff;border-radius:16px;min-width:52px;padding:5px 7px}
+#gameRoot .toy .emoji{font-size:clamp(25px,5vw,38px)}
+#gameRoot .move-panel{position:absolute;left:12px;bottom:12px;z-index:8;width:auto;max-width:160px;padding:0;margin:0;background:transparent;border:0;box-shadow:none}
+#gameRoot .move-info{display:none}
+#gameRoot .joystick-wrap small{display:none}
+#gameRoot .joystick{width:clamp(88px,18vw,126px);height:clamp(88px,18vw,126px);opacity:.9}
+#gameRoot .joy-knob{width:45%;height:45%}
+#gameRoot .baskets{position:absolute;right:10px;bottom:12px;z-index:7;display:flex;flex-direction:column;gap:5px;width:clamp(88px,17vw,132px);margin:0}
+#gameRoot .basket{min-height:0;padding:4px;border-radius:13px;background:#fffdf0eF;border:2px solid #fff;font-size:11px;box-shadow:0 2px 5px #583b3433}
+#gameRoot .basket span{display:inline;font-size:20px;margin-right:4px}
+#gameRoot .basket small{display:none}
+#gameRoot .controls{display:none}
+#gameRoot>.move-panel{display:flex}
+@media(orientation:landscape){
+ #gameRoot .toys-area{bottom:12px;left:50%;width:58%;justify-content:center}
+ #gameRoot .move-panel{left:12px;bottom:12px}
+ #gameRoot .baskets{right:12px;bottom:12px}
+ #gameRoot .walker{transform:translateX(-50%) scale(.72);transform-origin:top center}
+}
+@media(max-width:520px){
+ #gameRoot .scene{height:100svh;min-height:100svh}
+ #gameRoot .toys-area{width:62%;bottom:clamp(130px,18vh,175px);gap:5px}
+ #gameRoot .toy small{font-size:9px}
+ #gameRoot .walker{transform:translateX(-50%) scale(.72);transform-origin:top center}
+ #gameRoot .baskets{width:82px;right:6px;bottom:8px}
+ #gameRoot .move-panel{left:6px;bottom:8px}
+}
+
 </style></head>
 <body><main class="app" id="gameRoot">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
@@ -196,6 +236,12 @@ $("#reset").onclick=()=>{stage=0;loadStage()};
 document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{$("#parkMessage").textContent="Lara e Laís escolheram "+b.dataset.play+". Que brincadeira gostosa! Carlinhos e Edna estão por perto cuidando delas. 💗"});
 $("#finishPark").onclick=()=>{$("#parkModal").classList.remove("show");stage=0;loadStage();say("Lara: Foi o melhor passeio! Obrigada, mamãe Edna e papai Carlinhos! 💕")};
 loadStage();
+
+// Reúne os elementos interativos dentro do próprio cenário.
+const room=document.querySelector(".scene");
+room.appendChild(document.querySelector(".move-panel"));
+const basketPanel=document.querySelectorAll("#gameRoot>section.panel")[1];
+if(basketPanel){room.appendChild(basketPanel.querySelector(".baskets"));}
 
 // Joystick analógico: movimento contínuo em qualquer ângulo (0° a 360°).
 const sceneEl=document.querySelector(".scene");
