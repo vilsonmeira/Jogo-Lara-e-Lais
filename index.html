@@ -516,4 +516,110 @@ giftGame.addEventListener("click",e=>{
 });
 $("#openGiftGame").addEventListener("click",openGiftRoom);
 
+
+/* Correções e melhorias v2: salvamento, acompanhamento familiar e voz consistente. */
+(function(){
+ const SAVE_KEY="lara-lais-save-v2";
+ function saveGame(){
+  try{
+   localStorage.setItem(SAVE_KEY,JSON.stringify({
+    stage,doneIds:toys.filter(t=>t.done).map(t=>t.id),dayPhase,schoolStarted,
+    lessonIndex,lessonPending,playCount,outingParent,voiceOn
+   }));
+  }catch(e){}
+ }
+ function restoreGame(){
+  try{
+   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+   if(!s)return;
+   if(Number.isInteger(s.stage)&&s.stage>=0&&s.stage<stages.length){
+    stage=s.stage;loadStage();
+    const ids=Array.isArray(s.doneIds)?s.doneIds:[];
+    toys.forEach(t=>{if(ids.includes(t.id)){t.done=true;done++}});
+    render();
+   }
+   if(typeof s.voiceOn==="boolean"){voiceOn=s.voiceOn;const v=$("#voice");if(v)v.textContent=voiceOn?"🔇 Desligar voz":"🔊 Ouvir falas"}
+   if(typeof s.schoolStarted==="boolean")schoolStarted=s.schoolStarted;
+   if(["school","house","outing","outing-ready","lesson","play","done"].includes(s.dayPhase))dayPhase=s.dayPhase;
+   if(Number.isInteger(s.lessonIndex))lessonIndex=Math.max(0,Math.min(lessons.length,s.lessonIndex));
+   lessonPending=!!s.lessonPending;playCount=Number.isInteger(s.playCount)?Math.max(0,s.playCount):0;
+   outingParent=["carlinhos","edna"].includes(s.outingParent)?s.outingParent:null;
+   renderDay();
+  }catch(e){}
+ }
+ // Salva alterações feitas pelos controles e pelos menus, sem interromper os handlers existentes.
+ document.addEventListener("click",()=>setTimeout(saveGame,0),true);
+ window.addEventListener("beforeunload",saveGame);
+ // Voz respeita sempre o botão de ligar/desligar, inclusive nas lições.
+ const dayWorldEl=$("#dayWorld");
+ if(dayWorldEl)dayWorldEl.addEventListener("click",e=>{
+  const answer=e.target.closest("[data-answer]");
+  if(answer && !voiceOn && "speechSynthesis" in window)speechSynthesis.cancel();
+ },true);
+ // Durante passeios, o responsável é o personagem controlável e as meninas acompanham.
+ const originalMove=moveActivePerson;
+ moveActivePerson=function(dt){
+  const selector=$("#activePerson");
+  if(dayPhase==="outing-ready"){
+   if(!outingParent){return}
+   selector.value=outingParent;
+  }
+  const active=selector.value;
+  originalMove(dt);
+  if(dayPhase==="outing-ready" && (active==="carlinhos"||active==="edna")){
+   const parent=document.querySelector('[data-person="'+active+'"]');
+   if(parent){
+    const px=parseFloat(parent.style.left),py=parseFloat(parent.style.top);
+    ["lara","lais"].forEach((id,i)=>{
+     const child=document.querySelector('[data-person="'+id+'"]');
+     if(child){child.style.left=(px+(i===0?-62:62))+"px";child.style.top=(py+8)+"px"}
+    });
+   }
+  }
+ };
+ const selector=$("#activePerson");
+ if(selector)selector.addEventListener("change",()=>{
+  if(dayPhase==="outing-ready"&&outingParent)selector.value=outingParent;
+ });
+ // O cenário muda visualmente conforme o cômodo ou destino selecionado.
+ const scene=document.querySelector(".scene");
+ const roomThemes={
+  quarto:["🛏️ QUARTO DAS MENINAS","linear-gradient(#c9eaff 0 42%,#f8dced 42% 62%,#bd8d70 62% 100%)"],
+  cozinha:["🍎 COZINHA DA FAMÍLIA","linear-gradient(#d5efff 0 40%,#fff0c9 40% 63%,#c99c72 63% 100%)"],
+  sala:["🛋️ SALA DE ESTAR","linear-gradient(#c9eaff 0 40%,#eadcff 40% 63%,#b9825e 63% 100%)"],
+  banheiro:["🛁 BANHEIRO","linear-gradient(#c9f1ff 0 42%,#dff7fa 42% 64%,#9fc6ce 64% 100%)"],
+  quintal:["🌳 QUINTAL","linear-gradient(#b9e8ff 0 38%,#d9f4d0 38% 62%,#8fc77e 62% 100%)"],
+  jardim:["🌷 JARDIM","linear-gradient(#b8e9ff 0 38%,#e2f6d7 38% 62%,#7fbd75 62% 100%)"]
+ };
+ const placeThemes={
+  parquinho:["🛝 PARQUINHO","linear-gradient(#9edfff 0 42%,#d7f3c8 42% 70%,#83bd70 70% 100%)"],
+  mercado:["🛒 MERCADO","linear-gradient(#bceaff 0 42%,#fff0cf 42% 70%,#d3a779 70% 100%)"],
+  biblioteca:["📚 BIBLIOTECA","linear-gradient(#b9e8ff 0 42%,#f2e3d2 42% 70%,#ae805c 70% 100%)"],
+  familia:["🏡 CASA DOS AVÓS","linear-gradient(#b9e8ff 0 42%,#f5dce8 42% 70%,#bd916d 70% 100%)"],
+  pracinha:["🌳 PRACINHA","linear-gradient(#a9e1fa 0 42%,#d8f2d0 42% 70%,#81b875 70% 100%)"],
+  sorveteria:["🍦 SORVETERIA","linear-gradient(#b9e8ff 0 42%,#ffe5ef 42% 70%,#d9a6b2 70% 100%)"]
+ };
+ function setEnvironment(theme){
+  if(!theme)return;
+  scene.style.background=theme[1];
+  scene.dataset.environment=theme[0];
+  let tag=scene.querySelector(".environment-tag");
+  if(!tag){tag=document.createElement("div");tag.className="environment-tag";scene.appendChild(tag)}
+  tag.textContent=theme[0];
+ }
+ if(dayWorldEl){
+  dayWorldEl.addEventListener("click",e=>{
+   const room=e.target.closest("[data-room]");
+   const place=e.target.closest("[data-place]");
+   if(room)setEnvironment(roomThemes[room.dataset.room]);
+   if(place && outingParent)setEnvironment(placeThemes[place.dataset.place]);
+   if(e.target.closest('[data-day="return-home"]'))setEnvironment(roomThemes.quarto);
+  });
+ }
+ const style=document.createElement("style");
+ style.textContent=".environment-tag{position:absolute;z-index:5;top:14px;left:50%;transform:translateX(-50%);padding:8px 13px;border:2px solid white;border-radius:18px;background:#fffdf0e8;color:#684477;font-weight:900;font-size:clamp(11px,2.5vw,15px);box-shadow:0 3px 9px #48314b33;pointer-events:none;white-space:nowrap}.walker{will-change:left,top}.walker.moving{transition:none}#dayWorld button:focus-visible,.toy:focus-visible,.joystick:focus-visible{outline:4px solid #ffad32;outline-offset:3px}#dayWorld button:disabled{opacity:.65;cursor:default}";
+ document.head.appendChild(style);
+ restoreGame();
+})();
+
 </script></body></html>
