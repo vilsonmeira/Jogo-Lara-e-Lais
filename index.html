@@ -56,6 +56,51 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 .move-info{max-width:260px;font-size:13px;text-align:center}
 .move-info select{display:block;margin:6px auto;padding:9px 12px;border-radius:12px;border:2px solid #e6c8f2;background:white;color:#684477;font-weight:800}
 @media(max-width:600px){.scene{min-height:570px}.walker{transform:translateX(-50%) scale(.85);transform-origin:top center}.toys-area{margin-top:270px}.dpad{grid-template-columns:52px 52px 52px;grid-template-rows:48px 48px 48px}}
+
+/* Atualização: experiência vertical, joystick analógico e cenário com mais profundidade */
+html,body{width:100%;min-height:100%;overscroll-behavior-x:none}
+body{background:linear-gradient(160deg,#ffeaf3 0%,#e7e5ff 58%,#fff0d8 100%)}
+.app{width:min(100%,760px);padding:10px 12px 22px}
+header{padding:5px 0 10px}
+.scene{height:clamp(590px,72svh,760px);min-height:590px;border-radius:22px;background:
+ radial-gradient(ellipse at 78% 17%,#fff7c6 0 7%,transparent 7.5%),
+ linear-gradient(#a9e1fa 0%,#d8f2ff 37%,#f7d6e8 37%,#f7d6e8 61%,#c98e65 61%,#a96f50 100%);
+ box-shadow:inset 0 -18px 30px #77472b22,0 10px 25px #72527b24}
+.scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:39%;z-index:0;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 68px,#8d57351a 69px 71px),repeating-linear-gradient(0deg,transparent 0 48px,#8d57351a 49px 51px);
+ transform:perspective(250px) rotateX(7deg);transform-origin:bottom}
+.window{box-shadow:0 5px 14px #597b8b44,inset 0 0 12px #fff8}
+.shelf{box-shadow:0 8px 0 #a86c4a,0 13px 18px #583b3433}
+.walker{width:82px;height:168px;transform:translateX(-50%);transform-origin:50% 85%;transition:left .08s linear,top .08s linear}
+.walker .head{box-shadow:inset -5px -5px 0 #d88f7166,0 3px 5px #71462b33}
+.walker .body{box-shadow:inset -7px -5px 0 #00000012,0 4px 6px #684b5a2c}
+.walker .legs b{box-shadow:inset -3px 0 #00000018}
+.walker.moving{animation:bodyWalk .22s ease-in-out infinite alternate}
+@keyframes bodyWalk{to{margin-top:2px}}
+.toys-area{position:relative;z-index:3;margin-top:350px;max-width:100%;gap:7px}
+.toy{min-width:58px;padding:6px 7px}
+.move-panel{gap:12px;padding:12px}
+.joystick-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;touch-action:none}
+.joystick{position:relative;width:142px;height:142px;border-radius:50%;background:radial-gradient(circle,#fff 0 37%,#f7e9ff 38% 62%,#e3d0f3 63% 100%);border:5px solid #fff;box-shadow:inset 0 3px 12px #72518b33,0 5px 0 #d7c3e7;touch-action:none;user-select:none}
+.joy-ring{position:absolute;inset:13px;border:2px dashed #bd9bd5;border-radius:50%}
+.joy-knob{position:absolute;left:50%;top:50%;width:58px;height:58px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#ff9bc8,#e65f9e);border:4px solid white;box-shadow:0 5px 10px #75436655;color:white;font-size:27px;touch-action:none}
+.joystick-wrap small{font-size:11px;color:#806b88;font-weight:700}
+.move-info{flex:1;min-width:150px}
+@media(max-width:520px){
+ .app{padding:7px 8px 18px}
+ header h1{font-size:1.8rem}
+ .scene{height:clamp(610px,74svh,760px);min-height:610px;padding:8px}
+ .shelf{top:14px;left:7px;width:96px}
+ .window{top:12px;right:7px;width:82px}
+ .walker{transform:translateX(-50%) scale(.78);transform-origin:top center}
+ .toys-area{margin-top:370px}
+ .move-panel{align-items:center}
+ .joystick{width:132px;height:132px}
+ .joy-knob{width:54px;height:54px}
+ .move-info{font-size:12px}
+ .move-info select{max-width:100%}
+ .baskets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style></head>
 <body><main class="app">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
@@ -71,9 +116,7 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 <div class="speech" id="speech" aria-live="polite">Lara: Oi, Laís! Vamos arrumar tudo juntinhas? 💕</div>
 <div class="toys-area" id="toys"></div>
 </section>
-<section class="panel move-panel"><div class="dpad" aria-label="Controle de movimento">
-<button class="up" data-dir="up" aria-label="Mover para cima">▲</button><button class="left" data-dir="left" aria-label="Mover para esquerda">◀</button><button class="down" data-dir="down" aria-label="Mover para baixo">▼</button><button class="right" data-dir="right" aria-label="Mover para direita">▶</button>
-</div><div class="move-info"><b>🎮 Controle pelo celular</b><select id="activePerson" aria-label="Escolher personagem"><option value="lara">Mover Lara</option><option value="lais">Mover Laís</option><option value="carlinhos">Mover Carlinhos</option><option value="edna">Mover Edna</option></select>Toque nas setas ou mantenha pressionado para caminhar. Todos podem passear pelo quarto!</div></section><section class="panel"><b>Escolha onde guardar:</b><div class="baskets">
+<section class="panel move-panel"><div class="joystick-wrap"><div class="joystick" id="joystick" aria-label="Joystick de movimento em 360 graus"><div class="joy-ring"></div><div class="joy-knob" id="joyKnob">✿</div></div><small>Deslize em qualquer direção</small></div><div class="move-info"><b>🎮 Controle livre 360°</b><select id="activePerson" aria-label="Escolher personagem"><option value="lara">Mover Lara</option><option value="lais">Mover Laís</option><option value="carlinhos">Mover Carlinhos</option><option value="edna">Mover Edna</option></select>Segure e arraste o botão redondo para caminhar em qualquer direção. Solte para parar.</div></section><section class="panel"><b>Escolha onde guardar:</b><div class="baskets">
 <button class="basket" data-kind="pelucia"><span>🧸</span>Pelúcias<small>ursinhos e bichinhos</small></button>
 <button class="basket" data-kind="blocos"><span>🧱</span>Blocos<small>peças e montar</small></button>
 <button class="basket" data-kind="veiculos"><span>🚗</span>Veículos<small>carros e bolas</small></button>
@@ -122,29 +165,54 @@ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{$("#parkMessa
 $("#finishPark").onclick=()=>{$("#parkModal").classList.remove("show");stage=0;loadStage();say("Lara: Foi o melhor passeio! Obrigada, mamãe Edna e papai Carlinhos! 💕")};
 loadStage();
 
-// Movimento por setas: funciona por toque, mouse e pressão contínua no celular.
+// Joystick analógico: movimento contínuo em qualquer ângulo (0° a 360°).
 const sceneEl=document.querySelector(".scene");
-const moveButtons=document.querySelectorAll("[data-dir]");
-let movingTimer=null;
-function movePerson(dir){
- const id=$("#activePerson").value;
- const el=document.querySelector('[data-person="'+id+'"]');
- if(!el)return;
- const maxX=Math.max(12,sceneEl.clientWidth-45),maxY=sceneEl.clientHeight-180;
+const joystick=document.querySelector("#joystick");
+const knob=document.querySelector("#joyKnob");
+let joyPointer=null,joyVector={x:0,y:0},moveFrame=null,lastMove=0;
+function placeKnob(x,y){knob.style.left=(50+x*34)+"%";knob.style.top=(50+y*34)+"%"}
+function setJoystick(e){
+ const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const max=48,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ joyVector={x:dx/max,y:dy/max};placeKnob(joyVector.x,joyVector.y);
+}
+function moveActivePerson(dt){
+ const id=document.querySelector("#activePerson").value;
+ const el=document.querySelector('[data-person="'+id+'"]');if(!el)return;
  let x=parseFloat(el.style.left),y=parseFloat(el.style.top);
  if(el.style.left.includes("%"))x=sceneEl.clientWidth*x/100;
- if(el.style.top.includes("px"))y=parseFloat(el.style.top);else y=sceneEl.clientHeight*parseFloat(el.style.top)/100;
- const step=13;
- if(dir==="left")x-=step;if(dir==="right")x+=step;if(dir==="up")y-=step;if(dir==="down")y+=step;
- x=Math.max(45,Math.min(maxX,x));y=Math.max(115,Math.min(maxY,y));
- el.style.left=x+"px";el.style.top=y+"px";el.classList.add("moving");
- clearTimeout(el._walkStop);el._walkStop=setTimeout(()=>el.classList.remove("moving"),220);
+ if(el.style.top.includes("%"))y=sceneEl.clientHeight*y/100;
+ const speed=175,dist=speed*dt;
+ x+=joyVector.x*dist;y+=joyVector.y*dist;
+ const bounds=el.getBoundingClientRect(),half=bounds.width*.45;
+ x=Math.max(half+5,Math.min(sceneEl.clientWidth-half-5,x));
+ y=Math.max(112,Math.min(sceneEl.clientHeight-170,y));
+ el.style.left=x+"px";el.style.top=y+"px";
+ const angle=Math.atan2(joyVector.y,joyVector.x)*180/Math.PI;
+ el.style.setProperty("--facing",angle+"deg");
+ el.classList.add("moving");
 }
-moveButtons.forEach(btn=>{
- const dir=btn.dataset.dir;
- const stop=()=>{if(movingTimer){clearInterval(movingTimer);movingTimer=null}};
- btn.addEventListener("pointerdown",e=>{e.preventDefault();movePerson(dir);stop();movingTimer=setInterval(()=>movePerson(dir),125)});
- ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,stop));
+function animateMove(now){
+ if(!joyPointer)return;
+ const dt=Math.min((now-lastMove)/1000,.04);lastMove=now;
+ if(Math.hypot(joyVector.x,joyVector.y)>.08)moveActivePerson(dt);
+ moveFrame=requestAnimationFrame(animateMove);
+}
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);
+ setJoystick(e);lastMove=performance.now();cancelAnimationFrame(moveFrame);moveFrame=requestAnimationFrame(animateMove);
 });
+joystick.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer){e.preventDefault();setJoystick(e)}});
+function stopJoystick(e){
+ if(joyPointer===null|| (e&&e.pointerId!==joyPointer))return;
+ joyPointer=null;joyVector={x:0,y:0};placeKnob(0,0);cancelAnimationFrame(moveFrame);
+ document.querySelectorAll(".walker").forEach(el=>el.classList.remove("moving"));
+}
+joystick.addEventListener("pointerup",stopJoystick);
+joystick.addEventListener("pointercancel",stopJoystick);
+joystick.addEventListener("lostpointercapture",stopJoystick);
+
 
 </script></body></html>
