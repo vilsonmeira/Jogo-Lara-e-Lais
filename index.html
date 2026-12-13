@@ -220,7 +220,8 @@ body{margin:0;min-height:100svh;overflow:hidden;background:#cfeafa}
 #giftGame .gift-message{min-height:28px;color:#32865c;font-weight:900}
 #giftGame .gift-close{background:#ff78b4;color:#fff;border-color:#ff78b4}
 
-</style></head>
+/* Casa interativa e passeios acompanhados */
+#dayWorld .house-rooms,#dayWorld .outing-places,#dayWorld .parent-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}#dayWorld .house-rooms button,#dayWorld .outing-places button{min-height:74px;font-size:14px}#dayWorld .house-rooms button span,#dayWorld .outing-places button span{display:block;font-size:28px}#dayWorld .safety-note{padding:9px;border-radius:14px;background:#fff0c9;color:#78521b;font-size:13px}</style></head>
 <body><main class="app" id="gameRoot">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
 <section class="panel orientation-panel">
@@ -389,7 +390,7 @@ document.addEventListener("fullscreenchange",()=>{
 
 // Rotina diária: escola pela manhã, estudo acompanhado à tarde e brincadeira.
 const dayWorld=document.querySelector("#dayWorld");
-let dayPhase="school",schoolStarted=false,lessonIndex=0,lessonPending=false,playCount=0;
+let dayPhase="school",schoolStarted=false,lessonIndex=0,lessonPending=false,playCount=0,outingParent=null;
 const lessons=[
  {who:"Lara",kind:"word",prompt:"Complete a palavra:",word:"C _ SA",answers:["A","O"],correct:"A",explain:"CASA! C-A-S-A. Muito bem!"},
  {who:"Laís",kind:"match",prompt:"Laís, encontre a bola igual à figura:",picture:"⚽",answers:["🧸","⚽"],correct:"⚽",explain:"Isso! Bola! Vamos falar: BO-LA."},
@@ -405,7 +406,16 @@ function renderDay(){
   scene.classList.add("school-scene");
   dayWorld.innerHTML=schoolStarted
    ? '<div class="day-kicker">🌞 MANHÃ · NA ESCOLA</div><h2>Hora de aprender! 📚</h2><p>Lara e Laís estão na escola, conhecendo letras, histórias, desenhos e fazendo novos amigos.</p><div class="picture">👩‍🏫 📖 ✏️ 🎨</div><p>Depois da aula, elas voltam para casa para estudar com o papai e a mamãe.</p><div class="day-choices"><button class="primary" data-day="home">🏡 Voltar para casa</button></div>'
-   : '<div class="day-kicker">🌞 MANHÃ</div><h2>Dia de escola! 🎒</h2><p>Lara e Laís acordaram, se arrumaram e chegaram à escola.</p><div class="picture">🎒 🏫 🍎</div><div class="day-choices"><button class="primary" data-day="start-school">Entrar na escola</button></div>';
+   : '<div class="day-kicker">🌞 MANHÃ</div><h2>Bom dia na casa da família! 🏡</h2><p>Lara e Laís acordaram. Primeiro podemos explorar a casa ou seguir a rotina da escola.</p><div class="picture">🛏️ 🧸 🍳 🏡</div><div class="day-choices"><button data-day="explore-house">🏡 Explorar a casa</button><button class="primary" data-day="start-school">🎒 Ir para a escola</button></div>';
+ }else if(dayPhase==="house"){
+  scene.classList.add("home-scene");
+  dayWorld.innerHTML='<div class="day-kicker">🏡 LAR DOCE LAR</div><h2>Vamos conhecer nossa casa!</h2><p>Escolham um cômodo para visitar e uma atividade.</p><div class="house-rooms"><button data-room="quarto"><span>🛏️</span>Quarto das meninas</button><button data-room="cozinha"><span>🍎</span>Cozinha</button><button data-room="sala"><span>🛋️</span>Sala de estar</button><button data-room="banheiro"><span>🛁</span>Banheiro</button><button data-room="quintal"><span>🌳</span>Quintal</button><button data-room="jardim"><span>🌷</span>Jardim</button></div><div class="feedback" id="roomFeedback">A família está juntinha em casa. 💗</div><div class="day-choices"><button data-day="prepare-outing">🚪 Preparar um passeio</button><button class="primary" data-day="back-routine">Continuar a rotina</button></div>';
+ }else if(dayPhase==="outing"){
+  scene.classList.add("home-scene");
+  dayWorld.innerHTML='<div class="day-kicker">🚗 PASSEIO EM FAMÍLIA</div><h2>Antes de sair, quem vai acompanhar?</h2><p>As meninas só podem sair de casa com Carlinhos ou Edna.</p><div class="parent-picks"><button data-parent="carlinhos"><span class="picture">👨🏻</span>Papai Carlinhos</button><button data-parent="edna"><span class="picture">👩🏻</span>Mamãe Edna</button></div><div class="safety-note">🔒 A saída fica bloqueada até escolher um dos pais. As meninas não saem sozinhas.</div><div class="day-choices"><button data-day="back-house">Voltar para dentro de casa</button></div>';
+ }else if(dayPhase==="outing-ready"){
+  scene.classList.add("play-scene");
+  dayWorld.innerHTML='<div class="day-kicker">🚗 PASSEIO ACOMPANHADO</div><h2>Estamos com '+(outingParent==="edna"?"mamãe Edna":"papai Carlinhos")+'! 💗</h2><p>Escolham o destino. O responsável acompanha as meninas durante todo o passeio.</p><div class="outing-places"><button data-place="parquinho"><span>🛝</span>Parquinho</button><button data-place="mercado"><span>🛒</span>Mercado</button><button data-place="biblioteca"><span>📚</span>Biblioteca</button><button data-place="familia"><span>🏡</span>Casa dos avós</button><button data-place="pracinha"><span>🌳</span>Pracinha</button><button data-place="sorveteria"><span>🍦</span>Sorveteria</button></div><div class="feedback" id="outingFeedback">O passeio começou com segurança!</div><div class="day-choices"><button class="primary" data-day="return-home">🏠 Voltar para casa com o responsável</button></div>';
  }else if(dayPhase==="lesson"){
   scene.classList.add("home-scene");
   if(lessonIndex>=lessons.length){dayPhase="play";renderDay();return}
@@ -443,11 +453,23 @@ dayWorld.addEventListener("click",e=>{
  const action=e.target.closest("[data-day]");
  if(action){
   const a=action.dataset.day;
+  if(a==="explore-house"){dayPhase="house";renderDay()}
+  if(a==="prepare-outing"){dayPhase="outing";outingParent=null;renderDay()}
+  if(a==="back-house"){dayPhase="house";renderDay()}
+  if(a==="back-routine"){dayPhase="school";renderDay()}
+  if(a==="return-home"){dayPhase="house";outingParent=null;renderDay()}
+
   if(a==="start-school"){schoolStarted=true;renderDay()}
   if(a==="home"){dayPhase="lesson";lessonIndex=0;lessonPending=false;renderDay()}
   if(a==="next-lesson"){lessonIndex++;lessonPending=false;renderDay()}
   if(a==="new-day"){dayPhase="school";schoolStarted=false;lessonIndex=0;lessonPending=false;playCount=0;renderDay()}
  }
+ const roomChoice=e.target.closest("[data-room]");
+ if(roomChoice){const activities={quarto:"No quarto, Lara organiza livros e Laís brinca com blocos grandes, com a família por perto.",cozinha:"Na cozinha, ajudam a lavar frutas com um adulto e aprendem os nomes dos alimentos.",sala:"Na sala, a família lê uma história, canta e monta um quebra-cabeça.",banheiro:"Hora de higiene! Um adulto acompanha o banho e a escovação dos dentes.",quintal:"No quintal, podem regar plantas e brincar em espaço seguro com supervisão.",jardim:"No jardim, observam flores e borboletas e cuidam das plantinhas com os pais."};const f=dayWorld.querySelector("#roomFeedback");if(f)f.textContent=activities[roomChoice.dataset.room]}
+ const parentChoice=e.target.closest("[data-parent]");
+ if(parentChoice){outingParent=parentChoice.dataset.parent;dayPhase="outing-ready";renderDay()}
+ const placeChoice=e.target.closest("[data-place]");
+ if(placeChoice&&outingParent){const f=dayWorld.querySelector("#outingFeedback");if(f)f.textContent="A família chegou ao passeio com "+(outingParent==="edna"?"mamãe Edna":"papai Carlinhos")+". As meninas estão acompanhadas e seguras! 💗"}
  const play=e.target.closest("[data-playday]");
  if(play){playCount++;renderDay()}
 });
