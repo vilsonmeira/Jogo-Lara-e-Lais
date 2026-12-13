@@ -351,21 +351,29 @@ function placeKnob(x,y){knob.style.left=(50+x*34)+"%";knob.style.top=(50+y*34)+"
 function setJoystick(e){
  const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  let dx=e.clientX-cx,dy=e.clientY-cy;
- const max=48,len=Math.hypot(dx,dy);
+ const max=Math.max(28,Math.min(r.width,r.height)*.36),len=Math.hypot(dx,dy);
  if(len>max){dx=dx/len*max;dy=dy/len*max}
  joyVector={x:dx/max,y:dy/max};placeKnob(joyVector.x,joyVector.y);
 }
 function moveActivePerson(dt){
  const id=document.querySelector("#activePerson").value;
  const el=document.querySelector('[data-person="'+id+'"]');if(!el)return;
- let x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+ // Lê a posição renderizada pelo CSS quando o personagem ainda não tem
+ // coordenadas inline. parseFloat(el.style.left) era NaN no primeiro toque.
+ const css=getComputedStyle(el);
+ const rect=el.getBoundingClientRect();
+ const sceneRect=sceneEl.getBoundingClientRect();
+ let x=el.style.left ? parseFloat(el.style.left) : parseFloat(css.left);
+ let y=el.style.top ? parseFloat(el.style.top) : parseFloat(css.top);
+ if(!Number.isFinite(x))x=rect.left-sceneRect.left+rect.width/2;
+ if(!Number.isFinite(y))y=rect.top-sceneRect.top;
  if(el.style.left.includes("%"))x=sceneEl.clientWidth*x/100;
  if(el.style.top.includes("%"))y=sceneEl.clientHeight*y/100;
- const speed=175,dist=speed*dt;
+ const speed=210,dist=speed*dt;
  x+=joyVector.x*dist;y+=joyVector.y*dist;
  const bounds=el.getBoundingClientRect(),half=bounds.width*.45;
  x=Math.max(half+5,Math.min(sceneEl.clientWidth-half-5,x));
- y=Math.max(112,Math.min(sceneEl.clientHeight-170,y));
+ y=Math.max(80,Math.min(sceneEl.clientHeight-145,y));
  el.style.left=x+"px";el.style.top=y+"px";
  const angle=Math.atan2(joyVector.y,joyVector.x)*180/Math.PI;
  el.style.setProperty("--facing",angle+"deg");
