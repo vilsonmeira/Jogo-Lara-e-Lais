@@ -50,6 +50,25 @@ header{text-align:center;padding:8px 0 14px}h1{margin:0;color:#d84f91;font-size:
 @keyframes step{to{transform:rotate(18deg) translateY(-2px)}}
 .toys-area{z-index:3;margin-top:245px;max-width:690px}
 .move-panel{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+/* FIX MOBILE: mantém o joystick visível e acima dos painéis de fase.
+   O painel estava no fluxo normal do cenário e podia ficar coberto pelo #dayWorld. */
+#gameRoot .scene>.move-panel{
+ position:absolute!important;z-index:30!important;left:8px;right:8px;bottom:8px;
+ display:flex!important;align-items:center;justify-content:center;
+ padding:10px;background:#fffefaed;border:2px solid #fff;border-radius:20px;
+ box-shadow:0 5px 18px #563d6240;pointer-events:auto;
+}
+#gameRoot .scene>.move-panel .joystick,
+#gameRoot .scene>.move-panel .joystick-wrap,
+#gameRoot .scene>.move-panel .move-info{position:relative;z-index:31;pointer-events:auto}
+#gameRoot .scene>.move-panel .joystick{touch-action:none;-webkit-user-select:none;user-select:none}
+#gameRoot .scene>.move-panel .joystick *{pointer-events:none}
+@media(max-width:600px){
+ #gameRoot .scene>.move-panel{left:5px;right:5px;bottom:5px;gap:8px;padding:7px}
+ #gameRoot .scene>.move-panel .joystick{width:112px;height:112px}
+ #gameRoot .scene>.move-panel .joy-knob{width:48px;height:48px}
+ #gameRoot .scene>.move-panel .move-info{font-size:11px;min-width:120px}
+}
 .dpad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:42px 42px 42px;gap:5px;touch-action:none}
 .dpad button{border-radius:13px;background:#9270e9;color:white;font-size:20px;font-weight:900;box-shadow:0 3px 0 #6849b3;user-select:none;-webkit-user-select:none}
 .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
@@ -372,8 +391,11 @@ function moveActivePerson(dt){
  const speed=210,dist=speed*dt;
  x+=joyVector.x*dist;y+=joyVector.y*dist;
  const bounds=el.getBoundingClientRect(),half=bounds.width*.45;
- x=Math.max(half+5,Math.min(sceneEl.clientWidth-half-5,x));
- y=Math.max(80,Math.min(sceneEl.clientHeight-145,y));
+ const parent=el.offsetParent||sceneEl;
+ const moveWidth=parent.clientWidth||sceneEl.clientWidth;
+ const moveHeight=parent.clientHeight||sceneEl.clientHeight;
+ x=Math.max(half+5,Math.min(moveWidth-half-5,x));
+ y=Math.max(8,Math.min(moveHeight-150,y));
  el.style.left=x+"px";el.style.top=y+"px";
  const angle=Math.atan2(joyVector.y,joyVector.x)*180/Math.PI;
  el.style.setProperty("--facing",angle+"deg");
