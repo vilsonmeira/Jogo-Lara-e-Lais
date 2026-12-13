@@ -172,17 +172,17 @@ body{margin:0;min-height:100svh;overflow:hidden;background:#cfeafa}
 #gameRoot .scene.school-scene .window{display:none}
 #gameRoot .scene.school-scene .shelf{display:none}
 #gameRoot .scene.school-scene .walker.parent{display:none}
-#gameRoot .scene.school-scene .walker[data-person="lara"]{left:39%!important;top:34%!important}
-#gameRoot .scene.school-scene .walker[data-person="lais"]{left:60%!important;top:34%!important}
-#gameRoot .scene.home-scene .walker[data-person="lara"]{left:32%!important;top:26%!important}
-#gameRoot .scene.home-scene .walker[data-person="lais"]{left:48%!important;top:26%!important}
-#gameRoot .scene.home-scene .walker[data-person="carlinhos"]{left:68%!important;top:25%!important}
-#gameRoot .scene.home-scene .walker[data-person="edna"]{left:84%!important;top:25%!important}
-#gameRoot .scene.play-scene .walker[data-person="lara"]{left:34%!important;top:25%!important}
-#gameRoot .scene.play-scene .walker[data-person="lais"]{left:53%!important;top:25%!important}
+#gameRoot .scene.school-scene .walker[data-person="lara"]{left:39%;top:34%}
+#gameRoot .scene.school-scene .walker[data-person="lais"]{left:60%;top:34%}
+#gameRoot .scene.home-scene .walker[data-person="lara"]{left:32%;top:26%}
+#gameRoot .scene.home-scene .walker[data-person="lais"]{left:48%;top:26%}
+#gameRoot .scene.home-scene .walker[data-person="carlinhos"]{left:68%;top:25%}
+#gameRoot .scene.home-scene .walker[data-person="edna"]{left:84%;top:25%}
+#gameRoot .scene.play-scene .walker[data-person="lara"]{left:34%;top:25%}
+#gameRoot .scene.play-scene .walker[data-person="lais"]{left:53%;top:25%}
 #gameRoot .scene.play-scene .walker.parent{display:block}
-#gameRoot .scene.play-scene .walker[data-person="carlinhos"]{left:72%!important;top:24%!important}
-#gameRoot .scene.play-scene .walker[data-person="edna"]{left:87%!important;top:24%!important}
+#gameRoot .scene.play-scene .walker[data-person="carlinhos"]{left:72%;top:24%}
+#gameRoot .scene.play-scene .walker[data-person="edna"]{left:87%;top:24%}
 #gameRoot #dayWorld{position:absolute;z-index:6;left:50%;top:48%;transform:translate(-50%,-50%);width:min(88%,650px);max-height:66%;overflow:auto;padding:clamp(12px,3vw,22px);border:3px solid #fff;border-radius:24px;background:#fffefaed;box-shadow:0 10px 30px #46314b44;text-align:center}
 #dayWorld .day-kicker{font-size:12px;font-weight:900;letter-spacing:.08em;color:#9362b5}
 #dayWorld h2{font-size:clamp(19px,4vw,27px);margin:4px 0 8px;color:#d84f91}
@@ -221,7 +221,26 @@ body{margin:0;min-height:100svh;overflow:hidden;background:#cfeafa}
 #giftGame .gift-close{background:#ff78b4;color:#fff;border-color:#ff78b4}
 
 /* Casa interativa e passeios acompanhados */
-#dayWorld .house-rooms,#dayWorld .outing-places,#dayWorld .parent-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}#dayWorld .house-rooms button,#dayWorld .outing-places button{min-height:74px;font-size:14px}#dayWorld .house-rooms button span,#dayWorld .outing-places button span{display:block;font-size:28px}#dayWorld .safety-note{padding:9px;border-radius:14px;background:#fff0c9;color:#78521b;font-size:13px}</style></head>
+#dayWorld .house-rooms,#dayWorld .outing-places,#dayWorld .parent-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}#dayWorld .house-rooms button,#dayWorld .outing-places button{min-height:74px;font-size:14px}#dayWorld .house-rooms button span,#dayWorld .outing-places button span{display:block;font-size:28px}#dayWorld .safety-note{padding:9px;border-radius:14px;background:#fff0c9;color:#78521b;font-size:13px}
+/* Correção v4: controles sempre acessíveis e personagens realmente móveis. */
+#gameRoot #dayWorld{z-index:12!important;max-height:54%;width:min(88%,650px);overflow:auto;overscroll-behavior:contain}
+#gameRoot .move-panel{z-index:40!important;pointer-events:auto!important}
+#gameRoot .joystick,#gameRoot .joy-knob{pointer-events:auto;touch-action:none}
+#gameRoot .baskets{z-index:35!important;pointer-events:auto}
+#gameRoot .basket,#gameRoot .toy,#dayWorld button,#giftGame button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#gameRoot button{min-height:42px}
+#gameRoot .walker{will-change:left,top;pointer-events:none}
+#gameRoot .scene{touch-action:pan-y;overscroll-behavior:contain}
+#gameRoot .scene.school-scene .walker.parent{display:none}
+#gameRoot .scene.home-scene .walker.parent,#gameRoot .scene.play-scene .walker.parent{display:block}
+@media(max-width:520px){
+ #gameRoot #dayWorld{width:90%;max-height:48%;top:48%;padding:9px}
+ #gameRoot .move-panel{left:8px;bottom:8px}
+ #gameRoot .joystick{width:112px;height:112px}
+ #gameRoot .baskets{right:6px;bottom:8px}
+}
+
+</style></head>
 <body><main class="app" id="gameRoot">
 <header><h1>🌸 Lara e Laís 🌸</h1><p><b>Missão: quarto organizado!</b> — amizade, brincadeira e alegria.</p></header>
 <section class="panel orientation-panel">
